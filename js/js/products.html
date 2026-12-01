@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Collection | CHÉRIE HAIR Claw Clips, Scrunchies & Headbands</title>
+  <meta name="description" content="Browse the complete CHÉRIE HAIR catalog. Filter by claw clips, silk scrunchies, hairpins, and headbands. Checkout securely with PayMongo (GCash, Maya, Cards).">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="announcement-bar">Free Nationwide Shipping on Orders Over ₱999 • Pay Securely via GCash, Maya & Cards</div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-logo">CHÉRIE <span>HAIR</span></a>
+      <button class="mobile-toggle" id="mobile-toggle">☰</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="products.html" class="active">Shop Collection</a></li>
+        <li><a href="contact.html">Contact & Track</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="cart-btn" id="open-cart-btn">Bag (<span id="cart-count">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-header">
+        <h1>The Complete Collection</h1>
+        <p>Filter by silhouette or search for your next signature hairpiece.</p>
+      </div>
+
+      <div class="filter-bar">
+        <div class="category-pills">
+          <button class="pill-btn active" data-category="All">All Pieces</button>
+          <button class="pill-btn" data-category="Claw Clips">Claw Clips</button>
+          <button class="pill-btn" data-category="Scrunchies">Silk Scrunchies</button>
+          <button class="pill-btn" data-category="Hairpins">Hairpins</button>
+          <button class="pill-btn" data-category="Headbands">Headbands</button>
+          <button class="pill-btn" data-category="Barrettes">Barrettes</button>
+        </div>
+        <input type="search" id="catalog-search" class="search-input" placeholder="Search pearl, silk, velvet...">
+      </div>
+
+      <div class="product-grid" id="catalog-grid"></div>
+    </div>
+  </main>
+
+  <div class="cart-drawer-backdrop" id="cart-backdrop"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping Bag">
+    <div class="cart-header">
+      <h3 style="font-size:1.4rem;">Your Shopping Bag</h3>
+      <button id="close-cart-btn" style="background:none;border:none;font-size:1.3rem;cursor:pointer;">✕</button>
+    </div>
+
+    <div class="cart-items" id="cart-items-container"></div>
+
+    <div class="cart-footer">
+      <div style="display:flex;justify-content:space-between;font-weight:600;font-size:1.1rem;margin-bottom:1rem;">
+        <span>Subtotal</span>
+        <span id="cart-total-amount">₱0</span>
+      </div>
+
+      <form id="checkout-form">
+        <div class="form-group">
+          <input type="text" id="cust-name" class="form-control" placeholder="Full Name" required>
+        </div>
+        <div class="form-group">
+          <input type="email" id="cust-email" class="form-control" placeholder="Email for Receipt" required>
+        </div>
+        <div class="form-group">
+          <input type="tel" id="cust-phone" class="form-control" placeholder="Mobile Number (e.g., 09171234567)" required>
+        </div>
+        <div class="form-group">
+          <input type="text" id="cust-address" class="form-control" placeholder="Complete Delivery Address" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Pay Securely with PayMongo</button>
+        <p style="font-size:0.75rem;text-align:center;color:var(--text-muted);margin-top:0.5rem;">
+          Supports GCash, Maya, GrabPay & Credit/Debit Cards
+        </p>
+      </form>
+    </div>
+  </aside>
+
+  <footer>
+    <div class="container footer-bottom">© 2026 CHÉRIE HAIR. Secure Payments Powered by PayMongo.</div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ai-chat.js"></script>
+</body>
+</html>
