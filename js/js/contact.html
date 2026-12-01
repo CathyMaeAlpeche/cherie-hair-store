@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact & Order Tracking | CHÉRIE HAIR</title>
+  <meta name="description" content="Track your CHÉRIE HAIR order, contact customer concierge, or visit our flagship studio.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="announcement-bar">Free Nationwide Shipping on Orders Over ₱999 • Pay Securely via GCash, Maya & Cards</div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-logo">CHÉRIE <span>HAIR</span></a>
+      <button class="mobile-toggle" id="mobile-toggle">☰</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="products.html">Shop Collection</a></li>
+        <li><a href="contact.html" class="active">Contact & Track</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="products.html" class="cart-btn">Bag (<span id="cart-count">0</span>)</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-header">
+        <h1>Client Concierge & Order Tracking</h1>
+        <p>Need styling advice, wholesale inquiries, or live order updates? We are here to help.</p>
+      </div>
+
+      <div class="two-col">
+        <div style="display:flex;flex-direction:column;gap:2rem;">
+          <div class="card-box">
+            <h3 style="font-size:1.5rem;margin-bottom:0.5rem;">Track Your Order</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:1rem;">Enter the Order ID from your PayMongo receipt (e.g., CH-1732670000).</p>
+            <form id="track-order-form" style="display:flex;gap:0.6rem;">
+              <input type="text" id="track-order-id" class="form-control" placeholder="Order ID (CH-...)" required>
+              <button type="submit" class="btn btn-primary">Track</button>
+            </form>
+            <p id="track-order-result" style="margin-top:0.9rem;font-size:0.9rem;"></p>
+          </div>
+
+          <div class="card-box">
+            <h3 style="font-size:1.5rem;margin-bottom:0.5rem;">Send Us a Message</h3>
+            <form id="contact-form" onsubmit="event.preventDefault(); store.showToast('Message received! Our concierge will reply within 24 hours.'); this.reset();">
+              <div class="form-group">
+                <label for="c-name">Full Name</label>
+                <input type="text" id="c-name" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label for="c-email">Email Address</label>
+                <input type="email" id="c-email" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label for="c-topic">Topic</label>
+                <select id="c-topic" class="form-control">
+                  <option>Order & Shipping Support</option>
+                  <option>Bridal & Bulk Orders</option>
+                  <option>Product Care & Styling</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="c-msg">Message</label>
+                <textarea id="c-msg" rows="4" class="form-control" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Send Message</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h3 style="font-size:1.5rem;margin-bottom:0.5rem;">Visit Our Showroom</h3>
+          <p style="color:var(--text-muted);font-size:0.92rem;">Level 2, Atelier Suite, Ayala Malls / Bonifacio High Street • Open Mon–Sun, 10:00 AM – 8:00 PM</p>
+          <p style="margin-top:0.6rem;font-size:0.9rem;"><strong>Email:</strong> bonjour@cheriehair.ph<br><strong>Concierge:</strong> +63 917 888 2437</p>
+
+          <iframe
+            class="map-frame"
+            title="CHÉRIE HAIR Showroom Location"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            src="https://www.google.com/maps?q=Bonifacio+High+Street,+Taguig,+Metro+Manila&output=embed">
+          </iframe>
+
+          <div style="margin-top:1.5rem;">
+            <h4 style="margin-bottom:0.6rem;">Follow @cheriehair.ph</h4>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+              <a href="https://instagram.com" target="_blank" rel="noopener" class="btn btn-outline" style="padding:0.5rem 1.1rem;font-size:0.85rem;">Instagram</a>
+              <a href="https://tiktok.com" target="_blank" rel="noopener" class="btn btn-outline" style="padding:0.5rem 1.1rem;font-size:0.85rem;">TikTok</a>
+              <a href="https://facebook.com" target="_blank" rel="noopener" class="btn btn-outline" style="padding:0.5rem 1.1rem;font-size:0.85rem;">Facebook</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-bottom">© 2026 CHÉRIE HAIR. All rights reserved.</div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ai-chat.js"></script>
+</body>
+</html>
