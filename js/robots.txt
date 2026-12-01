@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://cherie-hair.vercel.app/sitemap.xml
