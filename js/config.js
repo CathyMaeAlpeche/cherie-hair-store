@@ -1,16 +1,17 @@
 const CHERIE_CONFIG = {
   STORE_NAME: "CHÉRIE HAIR",
   CURRENCY: "₱",
-  // Replace with your deployed Google Apps Script Web App URL:
   GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbzAOYYFY2T1SJraOEh4EsjKHfl5BZ4kCUaACNMsS6B5ZeLMeAokmh15-EX4YwvaoOnA/exec",
-  // Vercel Serverless API routes (relative paths work automatically on Vercel):
-  PAYMONGO_CHECKOUT_API: "/api/create-checkout",
   AI_ASSISTANT_API: "/api/chat-assistant",
   FREE_SHIPPING_THRESHOLD: 999,
-  STANDARD_SHIPPING_FEE: 85
+  STANDARD_SHIPPING_FEE: 85,
+  GCASH_DETAILS: {
+    accountName: "CHÉRIE HAIR / C. Alpeche",
+    mobileNumber: "09531037605",
+    qrImageUrl: "file:///C:/Users/User/Downloads/a4b20c10-0420-404c-abec-c3d2dd8b3587.jpg"
+  }
 };
 
-// Built-in resilient fallback catalog if GAS URL is not yet configured
 const FALLBACK_PRODUCTS = [
   {
     id: "ch-001",
