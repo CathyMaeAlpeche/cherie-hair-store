@@ -10,12 +10,21 @@ class CherieStore {
 
   async init() {
     this.bindGlobalUI();
+    this.renderGCashInfo();
     this.renderCart();
-    this.checkPaymentReturn();
     await this.loadStoreData();
     this.renderFeaturedProducts();
     this.renderCatalog();
     this.renderReviews();
+  }
+
+  renderGCashInfo() {
+    const qrImg = document.getElementById("gcash-qr-img");
+    const accName = document.getElementById("gcash-acc-name");
+    const accNum = document.getElementById("gcash-acc-number");
+    if (qrImg) qrImg.src = CHERIE_CONFIG.GCASH_DETAILS.qrImageUrl;
+    if (accName) accName.textContent = CHERIE_CONFIG.GCASH_DETAILS.accountName;
+    if (accNum) accNum.textContent = CHERIE_CONFIG.GCASH_DETAILS.mobileNumber;
   }
 
   showToast(msg) {
@@ -28,7 +37,7 @@ class CherieStore {
     }
     toast.textContent = msg;
     toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 3200);
+    setTimeout(() => toast.classList.remove("show"), 3500);
   }
 
   async loadStoreData() {
@@ -144,10 +153,19 @@ class CherieStore {
     this.renderCart();
   }
 
+  getOrderTotals() {
+    const subtotal = this.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+    const shipping = subtotal === 0 || subtotal >= CHERIE_CONFIG.FREE_SHIPPING_THRESHOLD
+      ? 0
+      : CHERIE_CONFIG.STANDARD_SHIPPING_FEE;
+    return { subtotal, shipping, total: subtotal + shipping };
+  }
+
   renderCart() {
     const countEl = document.getElementById("cart-count");
     const itemsEl = document.getElementById("cart-items-container");
     const totalEl = document.getElementById("cart-total-amount");
+    const shipEl = document.getElementById("cart-shipping-amount");
 
     const totalQty = this.cart.reduce((sum, i) => sum + i.qty, 0);
     if (countEl) countEl.textContent = totalQty;
@@ -156,12 +174,16 @@ class CherieStore {
 
     if (!this.cart.length) {
       itemsEl.innerHTML = `<p style="text-align:center;color:var(--text-muted);margin-top:2rem;">Your CHÉRIE HAIR bag is empty.</p>`;
+      if (shipEl) shipEl.textContent = `${CHERIE_CONFIG.CURRENCY}0`;
       totalEl.textContent = `${CHERIE_CONFIG.CURRENCY}0`;
       return;
     }
 
-    const subtotal = this.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-    totalEl.textContent = `${CHERIE_CONFIG.CURRENCY}${subtotal.toLocaleString()}`;
+    const { shipping, total } = this.getOrderTotals();
+    if (shipEl) {
+      shipEl.textContent = shipping === 0 ? "FREE" : `${CHERIE_CONFIG.CURRENCY}${shipping.toLocaleString()}`;
+    }
+    totalEl.textContent = `${CHERIE_CONFIG.CURRENCY}${total.toLocaleString()}`;
 
     itemsEl.innerHTML = this.cart.map(item => `
       <div class="cart-item">
@@ -191,65 +213,41 @@ class CherieStore {
     document.getElementById("cart-backdrop")?.classList.remove("open");
   }
 
-  async checkoutWithPayMongo(customer) {
+  async submitGCashOrder(customer, gcashRef) {
     if (!this.cart.length) {
       this.showToast("Please add at least one item to checkout.");
       return;
     }
 
     const orderId = "CH-" + Date.now();
-    const subtotal = this.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+    const { total } = this.getOrderTotals();
 
     if (CHERIE_CONFIG.GAS_WEB_APP_URL && !CHERIE_CONFIG.GAS_WEB_APP_URL.includes("YOUR_GOOGLE")) {
-      fetch(CHERIE_CONFIG.GAS_WEB_APP_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "createOrder",
-          orderId,
-          customer,
-          items: this.cart,
-          total: subtotal,
-          paymentStatus: "Initiated PayMongo"
-        })
-      }).catch(err => console.error("GDrive order log error:", err));
-    }
-
-    try {
-      const res = await fetch(CHERIE_CONFIG.PAYMONGO_CHECKOUT_API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: this.cart,
-          customer,
-          orderId,
-          originUrl: window.location.origin
-        })
-      });
-
-      const data = await res.json();
-      if (data.checkoutUrl) {
-        window.location.href = data.checkoutUrl;
-      } else {
-        throw new Error(data.error || "Unable to create PayMongo session.");
+      try {
+        await fetch(CHERIE_CONFIG.GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "createOrder",
+            orderId,
+            customer,
+            items: this.cart,
+            total,
+            paymentMethod: "GCash QR",
+            gcashRef,
+            paymentStatus: "GCash Ref Submitted (Pending Verification)"
+          })
+        });
+      } catch (err) {
+        console.error("GDrive order log error:", err);
       }
-    } catch (err) {
-      this.showToast(`Checkout Notice: ${err.message}`);
     }
-  }
 
-  checkPaymentReturn() {
-    const params = new URLSearchParams(window.location.search);
-    const status = params.get("payment");
-    const orderId = params.get("orderId");
-    if (status === "success") {
-      this.cart = [];
-      this.saveCart();
-      this.showToast(`Merci! Order ${orderId} confirmed via PayMongo.`);
-      window.history.replaceState({}, document.title, window.location.pathname);
-    } else if (status === "cancelled") {
-      this.showToast("Payment was cancelled. Your bag items are still saved.");
-    }
+    this.cart = [];
+    this.saveCart();
+    document.getElementById("checkout-form")?.reset();
+    this.closeCart();
+    alert(`Order Confirmed!\n\nOrder ID: ${orderId}\nGCash Ref: ${gcashRef}\nTotal Paid: ${CHERIE_CONFIG.CURRENCY}${total.toLocaleString()}\n\nSave your Order ID to track your delivery on the Contact & Track page.`);
   }
 
   bindGlobalUI() {
@@ -279,15 +277,18 @@ class CherieStore {
       e.preventDefault();
       const btn = e.target.querySelector("button[type='submit']");
       btn.disabled = true;
-      btn.textContent = "Connecting to PayMongo...";
-      await this.checkoutWithPayMongo({
-        name: document.getElementById("cust-name").value,
-        email: document.getElementById("cust-email").value,
-        phone: document.getElementById("cust-phone").value,
-        address: document.getElementById("cust-address").value
-      });
+      btn.textContent = "Submitting Order...";
+      await this.submitGCashOrder(
+        {
+          name: document.getElementById("cust-name").value,
+          email: document.getElementById("cust-email").value,
+          phone: document.getElementById("cust-phone").value,
+          address: document.getElementById("cust-address").value
+        },
+        document.getElementById("gcash-ref").value.trim()
+      );
       btn.disabled = false;
-      btn.textContent = "Pay Securely with PayMongo";
+      btn.textContent = "Confirm GCash Order";
     });
 
     document.getElementById("review-form")?.addEventListener("submit", async (e) => {
@@ -331,7 +332,7 @@ class CherieStore {
         const o = json.data.order;
         resultEl.innerHTML = `<strong>Order ${o.orderId}</strong> • Status: <span style="color:var(--accent-rose-dark);font-weight:600;">${o.fulfillmentStatus}</span> (${o.paymentStatus})`;
       } else {
-        resultEl.textContent = "Order ID not found. Please check your confirmation receipt.";
+        resultEl.textContent = "Order ID not found. Please check your order confirmation.";
       }
     });
   }
